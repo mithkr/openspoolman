@@ -186,7 +186,7 @@ def getMetaDataFrom3mf(url):
       url (str): URL to the 3MF file.
 
   Returns:
-      list[dict]: List of dictionaries with `tray_info_idx` and `used_g`.
+      dict: Dictionary with metadata including 'complete' key initialized to False by default.
   """
   try:
     metadata = {}
@@ -304,6 +304,10 @@ def getMetaDataFrom3mf(url):
         if gcode_path in z.namelist():
           with z.open(gcode_path) as gcode_file:
             metadata["filamentOrder"] =  get_filament_order(gcode_file)
+
+        # Initialize complete flag to False by default
+        # This will be set to True after all initialization is complete in mqtt_bambulab.py
+        metadata["complete"] = False
 
         log(metadata)
 
