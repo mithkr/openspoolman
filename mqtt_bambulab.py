@@ -346,50 +346,50 @@ def processMessage(data):
 
         #TODO 
     
-      # When stage changed to "change filament" and PENDING_PRINT_METADATA is set
-      if (PENDING_PRINT_METADATA and 
-          (
-            (
-              int(PRINTER_STATE["print"].get("stg_cur", -1)) == 4 and      # change filament stage (beginning of print)
-              ( 
-                PRINTER_STATE_LAST["print"].get("stg_cur", -1) == -1 or                                           # last stage not known
-                (
-                  int(PRINTER_STATE_LAST["print"].get("stg_cur")) != int(PRINTER_STATE["print"].get("stg_cur")) and
-                  PRINTER_STATE_LAST["print"].get("ams", {}).get("tray_tar") == "255"             # stage has changed and last state was 255 (retract to ams)
-                )
-                or not PRINTER_STATE_LAST["print"].get("ams")                                               # ams not set in last state
-              )
-            )
-            or                                                                                            # filament changes during printing are in mc_print_sub_stage
-            (
-              int(PRINTER_STATE_LAST["print"].get("mc_print_sub_stage", -1)) == 4  # last state was change filament
-              and int(PRINTER_STATE["print"].get("mc_print_sub_stage", -1)) == 2                                                           # current state 
-            )
-            or (
-              PRINTER_STATE["print"].get("ams", {}).get("tray_tar") == "254"
-            )
-            or 
-            (
-              int(PRINTER_STATE["print"].get("stg_cur", -1)) == 24 and int(PRINTER_STATE_LAST["print"].get("stg_cur", -1)) == 13
-            )
-            or (
-              int(PRINTER_STATE["print"].get("stg_cur", -1)) == 4 and
-              PRINTER_STATE["print"].get("ams", {}).get("tray_tar") not in (None, "255") and
-              (PRINTER_STATE_LAST["print"].get("ams", {}).get("tray_tar") is None or PRINTER_STATE_LAST["print"].get("ams", {}).get("tray_tar") != PRINTER_STATE["print"].get("ams", {}).get("tray_tar"))
-            )
+       # When stage changed to "change filament" and PENDING_PRINT_METADATA is set
+       if (PENDING_PRINT_METADATA and 
+           (
+             (
+               int(PRINTER_STATE["print"].get("stg_cur", -1)) == 4 and      # change filament stage (beginning of print)
+               ( 
+                 PRINTER_STATE_LAST["print"].get("stg_cur", -1) == -1 or                                           # last stage not known
+                 (
+                   int(PRINTER_STATE_LAST["print"].get("stg_cur")) != int(PRINTER_STATE["print"].get("stg_cur")) and
+                   PRINTER_STATE_LAST["print"].get("ams", {}).get("tray_tar") == "255"             # stage has changed and last state was 255 (retract to ams)
+                 )
+                 or not PRINTER_STATE_LAST["print"].get("ams")                                               # ams not set in last state
+               )
+             )
+             or                                                                                            # filament changes during printing are in mc_print_sub_stage
+             (
+               int(PRINTER_STATE_LAST["print"].get("mc_print_sub_stage", -1)) == 4  # last state was change filament
+               and int(PRINTER_STATE["print"].get("mc_print_sub_stage", -1)) == 2                                                           # current state 
+             )
+             or (
+               PRINTER_STATE["print"].get("ams", {}).get("tray_tar") == "254"
+             )
+             or 
+             (
+               int(PRINTER_STATE["print"].get("stg_cur", -1)) == 24 and int(PRINTER_STATE_LAST["print"].get("stg_cur", -1)) == 13
+             )
+             or (
+               int(PRINTER_STATE["print"].get("stg_cur", -1)) == 4 and
+               PRINTER_STATE["print"].get("ams", {}).get("tray_tar") not in (None, "255") and
+               (PRINTER_STATE_LAST["print"].get("ams", {}).get("tray_tar") is None or PRINTER_STATE_LAST["print"].get("ams", {}).get("tray_tar") != PRINTER_STATE["print"].get("ams", {}).get("tray_[...]
+             )
 
-          )
-      ):
-        if PRINTER_STATE["print"].get("ams"):
-            mapped = False
-            tray_tar_value = PRINTER_STATE["print"].get("ams").get("tray_tar")
-            if tray_tar_value and tray_tar_value != "255":
-                mapped = map_filament(int(tray_tar_value))
-            FILAMENT_TRACKER.apply_ams_mapping(PENDING_PRINT_METADATA.get("ams_mapping") or [])
-            if mapped:
-                PENDING_PRINT_METADATA["complete"] = True
+           )
+       ):
+         if PRINTER_STATE["print"].get("ams"):
+             mapped = False
+             tray_tar_value = PRINTER_STATE["print"].get("ams").get("tray_tar")
+             if tray_tar_value and tray_tar_value != "255":
+                 mapped = map_filament(int(tray_tar_value))
+             FILAMENT_TRACKER.apply_ams_mapping(PENDING_PRINT_METADATA.get("ams_mapping") or [])
+             if mapped:
+                 PENDING_PRINT_METADATA["complete"] = True
 
-    if PENDING_PRINT_METADATA and PENDING_PRINT_METADATA.get("complete"):
+    if PENDING_PRINT_METADATA and PENDING_PRINT_METADATA.get("complete", False):
       if TRACK_LAYER_USAGE:
         if PENDING_PRINT_METADATA.get("print_type") == "local":
           FILAMENT_TRACKER.apply_ams_mapping(PENDING_PRINT_METADATA.get("ams_mapping") or [])
